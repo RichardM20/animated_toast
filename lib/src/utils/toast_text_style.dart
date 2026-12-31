@@ -12,10 +12,11 @@ abstract final class ToastTextStyle {
   /// the body text style of the theme in a [DefaultTextStyle]. The outermost one
   /// between [context] and the [overlay] is that style. A [context] that sits
   /// above the `Scaffold`, such as the one of the page itself, finds it below.
-  static TextStyle ofApp(BuildContext context, OverlayState overlay) {
+  /// Without a [context], the search goes down from the [overlay].
+  static TextStyle ofApp(BuildContext? context, OverlayState overlay) {
     TextStyle? style;
 
-    context.visitAncestorElements((element) {
+    context?.visitAncestorElements((element) {
       if (element == overlay.context) return false;
       final widget = element.widget;
       if (widget is DefaultTextStyle) style = widget.style;
@@ -32,7 +33,8 @@ abstract final class ToastTextStyle {
       element.visitChildElements(visitDescendants);
     }
 
-    if (style == null) context.visitChildElements(visitDescendants);
+    final start = context ?? overlay.context;
+    if (style == null) start.visitChildElements(visitDescendants);
 
     return style ??
         TextStyle(

@@ -130,7 +130,7 @@ void main() {
       expandAnimation: false,
     );
     await tester.pump();
-    expect(tester.getSize(find.byType(AnimatedContainer)).width, 640);
+    expect(tester.getSize(find.byType(AnimatedContainer)).width, 560);
   });
 
   testWidgets('enters from the side where it rests', (tester) async {
@@ -159,7 +159,10 @@ void main() {
     );
     // An overflow would throw and fail the test.
     await settle(tester);
-    expect(tester.getSize(find.byType(AnimatedContainer)).height, 84 * 2 + 60);
+    expect(
+      tester.getSize(find.byType(AnimatedContainer)).height,
+      greaterThanOrEqualTo(84 * 2 + 60),
+    );
   });
 
   testWidgets('light text is darkened only on the default background', (

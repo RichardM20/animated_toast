@@ -1,6 +1,6 @@
 name: animated_toast
-description: "Animated toast messages and notifications that slide in, expand and close by time, tap or code. Customizable, accessible and with no dependencies."
-version: 1.1.0
+description: "Animated toast notifications that follow a task and expand with its result. With a queue, actions, types, an app-wide theme and custom designs."
+version: 1.2.0
 repository: https://github.com/RichardM20/animated_toast
 homepage: https://github.com/RichardM20/animated_toast
 issue_tracker: https://github.com/RichardM20/animated_toast/issues
@@ -34,5 +34,7 @@ topics:
   - ui
 
 screenshots:
-  - description: "Toasts with the default colors, with custom colors and without an icon."
-    path: screenshots/toasts.png
+  - description: "A spinner follows an upload and expands into a card with the result."
+    path: screenshots/task.gif
+  - description: "A success, an error and a warning in the queue, with action buttons."
+    path: screenshots/types.png

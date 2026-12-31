@@ -14,6 +14,10 @@ void main() {
     bool aboveScaffold = false,
     bool inAppBar = false,
   }) async {
+    // On wider screens, toasts are narrower than in version 1.0.3.
+    tester.view.physicalSize = const Size(700, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     late BuildContext result;
     Widget capture({Widget? child}) => Builder(
       builder: (context) {
@@ -69,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
-    expect(tester.getSize(toastBox()), const Size(640, 84 + 60));
+    expect(tester.getSize(toastBox()), const Size(560, 84 + 60));
     expect(decorationOf(tester).color, isSameColorAs(Colors.white));
     expect(find.byIcon(Icons.check), findsOneWidget);
 
@@ -80,6 +84,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Title'), findsNothing);
     expect(dismissed, 1);
+  });
+
+  testWidgets('a tap on the toast does not reach the page', (tester) async {
+    var taps = 0;
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (value) {
+            context = value;
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => taps++,
+            );
+          },
+        ),
+      ),
+    );
+    AnimatedToast.show(
+      context: context,
+      messageData: MessageData(title: 'Title'),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byType(AnimatedContainer));
+    await tester.pumpAndSettle();
+    expect(taps, 0);
+    expect(find.text('Title'), findsNothing);
   });
 
   testWidgets('displayDuration closes the toast', (tester) async {
@@ -110,7 +142,7 @@ void main() {
       messageData: MessageData(title: 'Title'),
     );
     await tester.pump();
-    expect(tester.getSize(toastBox()), const Size(640, 44 + 60));
+    expect(tester.getSize(toastBox()), const Size(560, 44 + 60));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Title'));
@@ -139,7 +171,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
     expect(decorationOf(tester).color, Colors.green);
-    expect(tester.getRect(toastBox()), const Rect.fromLTRB(300, 530, 500, 600));
+    expect(tester.getRect(toastBox()), const Rect.fromLTRB(250, 530, 450, 600));
     expect(find.byIcon(Icons.check), findsNothing);
   });
 

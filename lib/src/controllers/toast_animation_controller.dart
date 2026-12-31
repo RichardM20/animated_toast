@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:animated_toast/src/models/toast_start_of.dart';
 import 'package:flutter/widgets.dart';
@@ -20,26 +19,16 @@ class ToastAnimationController {
   late final CurvedAnimation _curve;
   Timer? _expansionTimer;
 
-  /// The least distance that a toast travels, as a multiple of its own size.
-  static const double _minTravel = 5;
-
-  /// Returns the offset of a toast, as a multiple of its own size.
+  /// Returns the offset of a toast that enters from [startOf].
   ///
-  /// A toast of the given [width] that enters from [startOf] starts out of a
-  /// screen that is [screenWidth] wide.
-  Animation<Offset> slide({
-    required AnimatedToastStartOf startOf,
-    required double width,
-    required double screenWidth,
-  }) {
-    // The toast is centered, so its near edge must cross half of the screen and
-    // half of the toast.
-    final horizontal = math.max(_minTravel, (screenWidth / width + 1) / 2);
+  /// The offset is a multiple of the size of what slides: the toast itself if it
+  /// moves vertically, and the full width of the screen if it moves sideways.
+  Animation<Offset> slide(AnimatedToastStartOf startOf) {
     final hidden = switch (startOf) {
-      AnimatedToastStartOf.top => const Offset(0, -_minTravel),
-      AnimatedToastStartOf.bottom => const Offset(0, _minTravel),
-      AnimatedToastStartOf.left => Offset(-horizontal, 0),
-      AnimatedToastStartOf.right => Offset(horizontal, 0),
+      AnimatedToastStartOf.top => const Offset(0, -5),
+      AnimatedToastStartOf.bottom => const Offset(0, 5),
+      AnimatedToastStartOf.left => const Offset(-1.2, 0),
+      AnimatedToastStartOf.right => const Offset(1.2, 0),
     };
     return Tween<Offset>(begin: hidden, end: Offset.zero).animate(_curve);
   }
@@ -60,9 +49,12 @@ class ToastAnimationController {
 
   /// Slides the toast out from wherever it is, then calls [onExited].
   void exit({required VoidCallback onExited}) {
-    _expansionTimer?.cancel();
+    cancelExpansion();
     _controller.reverse().whenComplete(onExited);
   }
+
+  /// Keeps a toast that is leaving some other way from expanding.
+  void cancelExpansion() => _expansionTimer?.cancel();
 
   void dispose() {
     _expansionTimer?.cancel();

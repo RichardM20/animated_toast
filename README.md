@@ -1,24 +1,20 @@
 # animated_toast
 
-Animated toast messages for Flutter. A toast slides in from any side of the screen, expands to show its text, and closes by itself, with a tap or from your code.
+Tell your users how a task is going without blocking the screen. A small circle waits while a photo uploads or a payment goes through, and expands into a card with the result.
 
-## Preview
+![A circle with a spinner waits at the top of the screen. When the upload ends, it expands into a card that says "Photo uploaded".](screenshots/task.gif)
 
-https://github.com/user-attachments/assets/f8ee5890-3ca0-4463-b84b-9383e7b4023a
+```dart
+AnimatedToast.task(
+  uploadPhoto(),
+  context: context,
+  success: (photo) => MessageData(title: '${photo.name} uploaded'),
+  error: (error) => const MessageData(title: 'The upload failed'),
+  errorAction: (error) => AnimatedToastAction(label: 'Retry', onPressed: retry),
+);
+```
 
-With `expandAnimation: false`:
-
-https://github.com/user-attachments/assets/54629dd1-cd9c-4bfd-9adf-a66f28f5870e
-
-## Features
-
-- Enters from the top, bottom, left or right.
-- Expands after it enters, or enters already expanded.
-- Closes after a set time, with a tap or from code.
-- Custom colors, borders, shadows, size, text styles and leading widget.
-- Follows the text style of your app and the text size of the system.
-- Announced by screen readers.
-- No dependencies other than Flutter. Works with `package:flutter/material.dart`, `package:material_ui` and apps that use neither.
+It also shows simple messages, queues them so that none covers another, and lets you draw the whole toast yourself.
 
 ## Installation
 
@@ -26,105 +22,132 @@ https://github.com/user-attachments/assets/54629dd1-cd9c-4bfd-9adf-a66f28f5870e
 flutter pub add animated_toast
 ```
 
-The package requires Flutter 3.29 or later. The default check icon needs `uses-material-design: true` in the `flutter` section of your `pubspec.yaml`, which new Flutter projects already have.
+The package requires Flutter 3.29 or later and has no other dependencies. It works with `package:flutter/material.dart`, `package:material_ui` and apps that use neither. The icons need `uses-material-design: true` in the `flutter` section of your `pubspec.yaml`, which new Flutter projects already have.
 
-## Usage
-
-### Show a toast
+## Show a message
 
 ```dart
 import 'package:animated_toast/animated_toast.dart';
 
 AnimatedToast.show(
   context: context,
+  type: AnimatedToastType.success,
   messageData: const MessageData(
-    title: 'Success',
-    subtitle: 'Operation completed successfully.',
+    title: 'Saved',
+    subtitle: 'Your changes are online.',
   ),
-);
-```
-
-The toast stays on screen until the user taps it.
-
-### Close it after some time
-
-```dart
-AnimatedToast.show(
-  context: context,
-  messageData: const MessageData(title: 'Saved'),
+  action: AnimatedToastAction(label: 'Undo', onPressed: undo),
   duration: const AnimatedToastDuration(
     begin: Duration(milliseconds: 300),
-    displayDuration: Duration(seconds: 2),
+    displayDuration: Duration(seconds: 3),
   ),
 );
 ```
 
-### Close it from code
+![Three toasts, one below the other: a success with an Undo button, an error with a Retry button and a warning.](screenshots/types.png)
 
-`show` returns an `AnimatedToastHandle`:
+The types are `success`, `error`, `warning`, `info` and `loading`. Without a `displayDuration`, a toast stays until the user taps it or swipes it away.
+
+## Set up the app once
+
+`AnimatedToast.configure` sets what all your toasts share. Every part is optional.
+
+```dart
+final navigatorKey = GlobalKey<NavigatorState>();
+
+void main() {
+  AnimatedToast.configure(
+    AnimatedToastConfig(
+      navigatorKey: navigatorKey,
+      maxVisible: 3,
+      behavior: const AnimatedToastBehavior(pauseOnInteraction: true),
+      theme: const AnimatedToastTheme(
+        style: AnimatedToastStyle(maxWidth: 420, subtitleMaxLines: 4),
+        types: {
+          AnimatedToastType.error: AnimatedToastStyle(
+            boxDecoration: AnimatedToastBoxDecoration(
+              finalBackgroundColor: Color(0xFFFFEBEE),
+            ),
+          ),
+        },
+      ),
+    ),
+  );
+  runApp(MaterialApp(navigatorKey: navigatorKey, home: const HomePage()));
+}
+```
+
+| Setting | What it does |
+| --- | --- |
+| `maxVisible` | Shows up to that many toasts at each edge, one after the other. The rest wait for their turn. Without it, toasts at the same edge cover each other. |
+| `gap` | The space between two toasts. |
+| `navigatorKey` | Lets you show toasts without a `context`, for example from a repository or a bloc. |
+| `theme` | The style of all toasts and of each type. The `style` of a toast goes over it. |
+| `behavior` | Whether a tap or a swipe closes a toast, and whether it stays while the user holds it or points at it. |
+
+`AnimatedToast.dismissAll()` closes every toast, including those that wait.
+
+## Draw your own toast
+
+`AnimatedToast.custom` takes a `builder` that returns the whole toast. The package still handles the position, the entry and exit, the queue, the countdown and the gestures.
+
+```dart
+AnimatedToast.custom(
+  context: context,
+  builder: (context, phase, toast) => AnimatedContainer(
+    duration: const Duration(milliseconds: 300),
+    width: phase == AnimatedToastPhase.collapsed ? 56 : 320,
+    height: 56,
+    color: Colors.indigo,
+    child: IncomingCall(onReject: toast.dismiss),
+  ),
+);
+```
+
+The `builder` runs again each time that the `phase` changes: `collapsed`, `expanded` and `closing`.
+
+## Change or close a toast from code
+
+`show` and `task` return an `AnimatedToastHandle`:
 
 ```dart
 final toast = AnimatedToast.show(
   context: context,
-  messageData: const MessageData(title: 'Uploading...'),
+  type: AnimatedToastType.loading,
+  messageData: const MessageData(title: 'Uploading 1 of 3'),
 );
 
-await upload();
+toast.update(messageData: const MessageData(title: 'Uploading 2 of 3'));
 toast.dismiss();
 ```
 
-### Change where it appears
-
-```dart
-AnimatedToast.show(
-  context: context,
-  messageData: const MessageData(title: 'New message'),
-  position: const AnimatedToastPosition(top: false, spacing: 16),
-  animationAlignment: AnimatedToastStartOf.left,
-);
-```
-
-### Change how it looks
-
-```dart
-AnimatedToast.show(
-  context: context,
-  messageData: const MessageData(
-    title: 'No connection',
-    titleStyle: TextStyle(color: Colors.white),
-  ),
-  style: const AnimatedToastStyle(
-    boxDecoration: AnimatedToastBoxDecoration(
-      initialBackgroundColor: Colors.red,
-      finalBackgroundColor: Colors.black,
-    ),
-    leadingData: AnimatedToastLeadingData(
-      widget: Icon(Icons.wifi_off, color: Colors.white),
-    ),
-  ),
-);
-```
+`toast.phase` tells whether it waits in the queue, is on screen or has closed.
 
 ## Parameters of `AnimatedToast.show`
 
-| Parameter | Type | Default | Description |
-| --- | --- | --- | --- |
-| `context` | `BuildContext` | Required | A context below the `Navigator` of your app. |
-| `messageData` | `MessageData` | Required | The title, the subtitle and their text styles. |
-| `position` | `AnimatedToastPosition` | Top, 30 from the edge | Where the toast rests. |
-| `animationAlignment` | `AnimatedToastStartOf?` | The side where it rests | The side from which the toast enters. |
-| `duration` | `AnimatedToastDuration` | Enters in 300 ms, stays until tapped | How long the toast takes to enter and how long it stays. |
-| `expandAnimation` | `bool` | `true` | Whether the toast enters small and then expands. |
-| `size` | `AnimatedToastSize?` | 80% of the screen width | The height, and the width before and after expanding. |
-| `style` | `AnimatedToastStyle?` | White with a check icon | The decoration, padding and leading widget. |
-| `onDismiss` | `void Function()?` | None | Called once the toast has closed. |
-| `key` | `Key?` | None | The key of the toast widget. |
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `messageData` | Required | The title, the subtitle and their text styles. |
+| `context` | From the `navigatorKey` | A context below the `Navigator` of your app. |
+| `type` | None, a check on blue | The icon and the colors. |
+| `action` | None | A button inside the toast. |
+| `position` | Top, 30 from the edge | Where the toast rests. |
+| `animationAlignment` | The side where it rests | The side from which the toast enters. |
+| `duration` | Enters in 300 ms, stays until closed | How long the toast takes to enter and how long it stays. |
+| `expandAnimation` | `true` | Whether the toast enters small and then expands. |
+| `style` | White, 80% of the screen width | The decoration, texts, line limits, maximum width, leading widget and expansion. |
+| `size` | Fits the text | A fixed height, and the width before and after expanding. |
+| `behavior` | From `configure` | How the toast reacts to the user. |
+| `onDismiss` | None | Called once the toast has closed. |
+| `key` | None | The key of the toast widget. |
 
 See the [API reference](https://pub.dev/documentation/animated_toast/latest/) for every option.
 
-## Migrating from 1.0.x to 1.1
+## Migrating from 1.0.x
 
-Your code keeps working after the upgrade. Only `AnimatedToast.simpleAnimation` is deprecated, and it stays available until 2.0.0. To replace it everywhere, run:
+Your code keeps working after the upgrade, and the new features are off until you ask for them. The exception is that users can now swipe toasts away; to turn that off, pass `AnimatedToastBehavior(swipeToDismiss: false)` to `configure`.
+
+Only `AnimatedToast.simpleAnimation` is deprecated, and it stays available until 2.0.0. To replace it everywhere, run:
 
 ```sh
 dart fix --apply

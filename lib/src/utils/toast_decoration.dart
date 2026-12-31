@@ -1,4 +1,6 @@
 import 'package:animated_toast/src/models/toast_decoration_styles.dart';
+import 'package:animated_toast/src/models/toast_type.dart';
+import 'package:animated_toast/src/utils/toast_type_look.dart';
 import 'package:flutter/widgets.dart';
 
 /// Combines the decoration chosen by the caller with the default one.
@@ -22,12 +24,15 @@ abstract final class ToastDecoration {
   /// Returns the decoration of a toast in one of its two states.
   static BoxDecoration resolve({
     required bool isExpanded,
+    AnimatedToastType? type,
     AnimatedToastBoxDecoration? style,
   }) {
     final stateColor =
         isExpanded
             ? style?.finalBackgroundColor ?? _expandedColor
-            : style?.initialBackgroundColor ?? _collapsedColor;
+            : style?.initialBackgroundColor ??
+                ToastTypeLook.of(type)?.color ??
+                _collapsedColor;
 
     return BoxDecoration(
       color: style?.color ?? stateColor,

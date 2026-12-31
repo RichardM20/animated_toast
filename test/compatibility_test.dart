@@ -82,6 +82,34 @@ void main() {
     expect(dismissed, 1);
   });
 
+  testWidgets('a tap on the toast does not reach the page', (tester) async {
+    var taps = 0;
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (value) {
+            context = value;
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => taps++,
+            );
+          },
+        ),
+      ),
+    );
+    AnimatedToast.show(
+      context: context,
+      messageData: MessageData(title: 'Title'),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byType(AnimatedContainer));
+    await tester.pumpAndSettle();
+    expect(taps, 0);
+    expect(find.text('Title'), findsNothing);
+  });
+
   testWidgets('displayDuration closes the toast', (tester) async {
     final context = await pumpApp(tester);
     var dismissed = 0;

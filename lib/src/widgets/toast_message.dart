@@ -1,27 +1,30 @@
-import 'package:animated_toast/src/models/toast_text_data.dart';
+import 'package:animated_toast/src/models/toast_content.dart';
+import 'package:animated_toast/src/models/toast_decoration_styles.dart';
+import 'package:animated_toast/src/utils/toast_layout.dart';
 import 'package:flutter/widgets.dart';
 
 /// The title and the subtitle of a toast.
 class ToastMessage extends StatelessWidget {
-  const ToastMessage({super.key, required this.data});
+  const ToastMessage({super.key, required this.content, required this.style});
 
-  final MessageData data;
+  final ToastContent content;
+  final AnimatedToastStyle style;
 
   @override
   Widget build(BuildContext context) {
-    final subtitle = data.subtitle;
+    final subtitle = content.message.subtitle;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
-      spacing: 2,
+      spacing: ToastLayout.textSpacing,
       children: [
         Text(
-          data.title,
-          style: data.titleStyle,
+          content.message.title,
+          style: ToastLayout.titleStyle(content, style),
           overflow: TextOverflow.ellipsis,
-          maxLines: 1,
+          maxLines: ToastLayout.titleMaxLines(style),
         ),
         // Without a subtitle, the empty box keeps the title where it was in
         // earlier versions.
@@ -30,9 +33,9 @@ class ToastMessage extends StatelessWidget {
         else
           Text(
             subtitle,
-            style: data.subtitleStyle,
+            style: ToastLayout.subtitleStyle(content, style),
             overflow: TextOverflow.ellipsis,
-            maxLines: 2,
+            maxLines: ToastLayout.subtitleMaxLines(style),
           ),
       ],
     );

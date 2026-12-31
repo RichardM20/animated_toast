@@ -1,7 +1,37 @@
+## 1.2.0
+
+Existing code keeps working. The new features are options, except for the first
+item under "Changed".
+
+### Added
+
+- `AnimatedToast.task` follows a `Future`: a circle with a spinner that expands
+  with the result.
+- `AnimatedToast.custom` shows a toast with a design of your own.
+- `AnimatedToast.configure` sets a theme, a behavior and a queue for the whole
+  app. With `maxVisible`, toasts no longer cover each other.
+- Toasts can be shown without a `context`, through a `navigatorKey`.
+- `AnimatedToastType` sets the icon and the colors of a toast.
+- `AnimatedToastAction` adds a button to a toast.
+- `AnimatedToastHandle.update` changes a toast that is on screen, and `phase`
+  tells in which moment of its life it is.
+- `AnimatedToastBehavior` sets whether a toast closes with a tap or a swipe, and
+  whether it stays while the user holds it or points at it.
+- `AnimatedToastStyle` accepts a maximum width, line limits, text styles, and
+  the duration and the curve of the expansion.
+- `AnimatedToast.dismissAll` closes every toast.
+
+### Changed
+
+- Users can swipe a toast away. Set `swipeToDismiss` to `false` to avoid it.
+- A toast without a `size` grows if its text needs more height.
+- A toast that enters from the left or right always travels the width of the
+  screen, so its speed can differ from earlier versions.
+
 ## 1.1.0
 
 Existing code keeps working. See the
-[migration guide](https://github.com/RichardM20/animated_toast#migrating-from-10x-to-11)
+[migration guide](https://github.com/RichardM20/animated_toast#migrating-from-10x)
 for the one deprecated method.
 
 ### Added

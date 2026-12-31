@@ -11,8 +11,8 @@ version 1.2.0, you do not have to change anything.
 
 ## 1.2.0
 
-Existing code keeps working. The new features are options, except for the first
-item under "Changed".
+Existing code keeps working. The new features are options. What changes without
+asking for it is under "Changed".
 
 ### Added
 
@@ -20,7 +20,8 @@ item under "Changed".
   with the result.
 - `AnimatedToast.custom` shows a toast with a design of your own.
 - `AnimatedToast.configure` sets a theme, a behavior and a queue for the whole
-  app. With `maxVisible`, toasts no longer cover each other.
+  app. With `maxVisible`, toasts no longer cover each other, and those that do
+  not fit on screen wait.
 - Toasts can be shown without a `context`, through a `navigatorKey`.
 - `AnimatedToastType` sets the icon and the colors of a toast.
 - `AnimatedToastAction` adds a button to a toast.
@@ -34,10 +35,19 @@ item under "Changed".
 
 ### Changed
 
+- On screens wider than 700, a toast is at most 560 wide instead of 80% of the
+  screen. Set `maxWidth` to change it.
 - Users can swipe a toast away. Set `swipeToDismiss` to `false` to avoid it.
-- A toast without a `size` grows if its text needs more height.
+- A toast without a `size` grows if its text needs more height, up to the height
+  of the screen. With a large system text size, it shows more lines.
+- In right-to-left languages, the icon is on the right and the text follows it.
 - A toast that enters from the left or right always travels the width of the
   screen, so its speed can differ from earlier versions.
+
+### Fixed
+
+- A toast with a fixed `size` ends long text with an ellipsis instead of
+  overflowing, and never gets wider than the screen.
 
 ## 1.1.0
 

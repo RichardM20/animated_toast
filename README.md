@@ -79,7 +79,7 @@ void main() {
 
 | Setting | What it does |
 | --- | --- |
-| `maxVisible` | Shows up to that many toasts at each edge, one after the other. The rest wait for their turn. Without it, toasts at the same edge cover each other. |
+| `maxVisible` | Shows up to that many toasts at each edge, one after the other. The rest, and those that do not fit on screen, wait for their turn. Without it, toasts at the same edge cover each other. |
 | `gap` | The space between two toasts. |
 | `navigatorKey` | Lets you show toasts without a `context`, for example from a repository or a bloc. |
 | `theme` | The style of all toasts and of each type. The `style` of a toast goes over it. |
@@ -135,11 +135,13 @@ toast.dismiss();
 | `animationAlignment` | The side where it rests | The side from which the toast enters. |
 | `duration` | Enters in 300 ms, stays until closed | How long the toast takes to enter and how long it stays. |
 | `expandAnimation` | `true` | Whether the toast enters small and then expands. |
-| `style` | White, 80% of the screen width | The decoration, texts, line limits, maximum width, leading widget and expansion. |
+| `style` | White, 80% of the screen width up to 560 | The decoration, texts, line limits, maximum width, leading widget and expansion. |
 | `size` | Fits the text | A fixed height, and the width before and after expanding. |
 | `behavior` | From `configure` | How the toast reacts to the user. |
 | `onDismiss` | None | Called once the toast has closed. |
 | `key` | None | The key of the toast widget. |
+
+Toasts adapt to the screen: they stay clear of notches and the keyboard, grow with the text size of the system, and are mirrored in right-to-left languages.
 
 See the [API reference](https://pub.dev/documentation/animated_toast/latest/) for every option.
 
@@ -179,6 +181,7 @@ AnimatedToast.show(
 If you come from 1.0.x, you will also notice this:
 
 - Users can swipe toasts away. To turn that off, pass `AnimatedToastBehavior(swipeToDismiss: false)` to `configure`.
+- On screens wider than 700, toasts are at most 560 wide. To change it, set `maxWidth` in the theme.
 - A toast at the bottom enters from the bottom unless you set `animationAlignment`.
 - A custom leading widget that needs a `Material` ancestor, such as an `InkWell`, must be wrapped in `Material(type: MaterialType.transparency)`.
 

@@ -46,6 +46,7 @@ class _ToastActionButtonState extends State<ToastActionButton> {
               child: Text(
                 widget.label,
                 maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: widget.style.merge(
                   _isFocused
                       ? const TextStyle(decoration: TextDecoration.underline)

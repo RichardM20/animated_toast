@@ -5,10 +5,16 @@ import 'package:flutter/widgets.dart';
 
 /// The title and the subtitle of a toast.
 class ToastMessage extends StatelessWidget {
-  const ToastMessage({super.key, required this.content, required this.style});
+  const ToastMessage({
+    super.key,
+    required this.content,
+    required this.style,
+    required this.layout,
+  });
 
   final ToastContent content;
   final AnimatedToastStyle style;
+  final ToastLayout layout;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +30,7 @@ class ToastMessage extends StatelessWidget {
           content.message.title,
           style: ToastLayout.titleStyle(content, style),
           overflow: TextOverflow.ellipsis,
-          maxLines: ToastLayout.titleMaxLines(style),
+          maxLines: layout.titleMaxLines,
         ),
         // Without a subtitle, the empty box keeps the title where it was in
         // earlier versions.
@@ -35,7 +41,7 @@ class ToastMessage extends StatelessWidget {
             subtitle,
             style: ToastLayout.subtitleStyle(content, style),
             overflow: TextOverflow.ellipsis,
-            maxLines: ToastLayout.subtitleMaxLines(style),
+            maxLines: layout.subtitleMaxLines,
           ),
       ],
     );

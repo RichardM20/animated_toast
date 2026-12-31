@@ -76,7 +76,7 @@ class AnimatedToastStyle {
   /// The padding inside the toast. Defaults to 8 on every side.
   final EdgeInsets? padding;
 
-  /// The space on the left of the text, inside the [padding].
+  /// The space before the text, inside the [padding].
   ///
   /// Defaults to 34, or to 0 when the toast has no leading widget.
   final double? leftSpacing;
@@ -93,15 +93,17 @@ class AnimatedToastStyle {
   /// The text style of the action button.
   final TextStyle? actionStyle;
 
-  /// The most lines that the title takes. Defaults to 1.
+  /// The most lines that the title takes. Defaults to 1, or to more if the
+  /// user chose a large text size.
   final int? titleMaxLines;
 
-  /// The most lines that the subtitle takes. Defaults to 2.
+  /// The most lines that the subtitle takes. Defaults to 2, or to more if the
+  /// user chose a large text size.
   final int? subtitleMaxLines;
 
-  /// The widest that the toast gets, which matters on tablets and computers.
+  /// The widest that the toast gets. Defaults to 560.
   ///
-  /// By default, a toast takes 80% of the width of the screen.
+  /// On narrow screens, a toast takes 80% of the width.
   final double? maxWidth;
 
   /// How long the toast takes to expand. Defaults to 300 milliseconds.

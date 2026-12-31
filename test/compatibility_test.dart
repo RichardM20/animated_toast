@@ -15,6 +15,10 @@ void main() {
     bool aboveScaffold = false,
     bool inAppBar = false,
   }) async {
+    // On wider screens, toasts are narrower than in version 1.0.3.
+    tester.view.physicalSize = const Size(700, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     late BuildContext result;
     Widget capture({Widget? child}) => Builder(
       builder: (context) {
@@ -70,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
-    expect(tester.getSize(toastBox()), const Size(640, 84 + 60));
+    expect(tester.getSize(toastBox()), const Size(560, 84 + 60));
     expect(decorationOf(tester).color, isSameColorAs(Colors.white));
     expect(find.byIcon(Icons.check), findsOneWidget);
 
@@ -140,7 +144,7 @@ void main() {
       messageData: MessageData(title: 'Title'),
     );
     await tester.pump();
-    expect(tester.getSize(toastBox()), const Size(640, 44 + 60));
+    expect(tester.getSize(toastBox()), const Size(560, 44 + 60));
     await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.text('Title'));
@@ -169,7 +173,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
     expect(decorationOf(tester).color, Colors.green);
-    expect(tester.getRect(toastBox()), const Rect.fromLTRB(300, 530, 500, 600));
+    expect(tester.getRect(toastBox()), const Rect.fromLTRB(250, 530, 450, 600));
     expect(find.byIcon(Icons.check), findsNothing);
   });
 

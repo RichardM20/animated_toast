@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:animated_toast/src/controllers/toast_animation_controller.dart';
 import 'package:animated_toast/src/core/toast_countdown.dart';
 import 'package:animated_toast/src/core/toast_entry.dart';
@@ -5,6 +7,7 @@ import 'package:animated_toast/src/core/toast_stack.dart';
 import 'package:animated_toast/src/models/toast_phase.dart';
 import 'package:animated_toast/src/models/toast_sizes.dart';
 import 'package:animated_toast/src/models/toast_start_of.dart';
+import 'package:animated_toast/src/utils/safe_screen.dart';
 import 'package:animated_toast/src/widgets/size_reporter.dart';
 import 'package:animated_toast/src/widgets/toast_swipe.dart';
 import 'package:flutter/widgets.dart';
@@ -28,8 +31,9 @@ class ToastWidget extends StatefulWidget {
   final Duration entryDuration;
   final AnimatedToastStartOf startOf;
 
-  /// Builds the toast for the current phase of the [entry].
-  final WidgetBuilder builder;
+  /// Builds the toast for the current phase of the [entry], in the space that
+  /// the screen has for it.
+  final Widget Function(BuildContext context, Size available) builder;
 
   /// The stack that places the toast, or null if it ignores other toasts.
   final ToastStack? stack;
@@ -112,12 +116,17 @@ class _ToastWidgetState extends State<ToastWidget>
   Widget build(BuildContext context) {
     final isAtTop = widget.position.top;
     final alignment = isAtTop ? Alignment.topCenter : Alignment.bottomCenter;
+    final screen = safeScreenOf(context);
+    final available = Size(
+      screen.width,
+      math.max(0, screen.height - 2 * widget.position.spacing),
+    );
     final slide = _animationController.slide(widget.startOf);
 
     Widget toast = Semantics(
       container: true,
       liveRegion: true,
-      child: _buildInteractions(child: widget.builder(context)),
+      child: _buildInteractions(child: widget.builder(context, available)),
     );
     final stack = widget.stack;
     if (stack != null) {
@@ -182,7 +191,6 @@ class _ToastWidgetState extends State<ToastWidget>
     final stack = widget.stack;
     if (stack == null) return child;
 
-    final position = widget.position;
     return ListenableBuilder(
       listenable: stack,
       builder:
@@ -191,11 +199,10 @@ class _ToastWidgetState extends State<ToastWidget>
             duration: _restackDuration,
             curve: Curves.easeOut,
             builder:
-                (context, offset, child) => Padding(
-                  padding:
-                      position.top
-                          ? EdgeInsets.only(top: offset)
-                          : EdgeInsets.only(bottom: offset),
+                // Moves the toast instead of taking room from it, so that it
+                // keeps its size even if the screen gets too small for all.
+                (context, offset, child) => Transform.translate(
+                  offset: Offset(0, widget.position.top ? offset : -offset),
                   child: child,
                 ),
             child: child,

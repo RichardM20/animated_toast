@@ -1,24 +1,14 @@
+import 'package:animated_toast/src/animated_toast_handle.dart';
+import 'package:animated_toast/src/models/toast_decoration_styles.dart';
+import 'package:animated_toast/src/models/toast_duration.dart';
+import 'package:animated_toast/src/models/toast_sizes.dart';
+import 'package:animated_toast/src/models/toast_start_of.dart';
+import 'package:animated_toast/src/models/toast_text_data.dart';
 import 'package:animated_toast/src/toast_entry.dart';
+import 'package:animated_toast/src/utils/toast_decoration.dart';
 import 'package:animated_toast/src/utils/toast_text_style.dart';
-import 'package:animated_toast/src/widgets/animated_toast_widget.dart';
+import 'package:animated_toast/src/widgets/toast_widget.dart';
 import 'package:flutter/widgets.dart';
-
-import './exports.dart';
-
-/// The side of the screen from which a toast enters.
-enum AnimatedToastStartOf {
-  /// Slides down from above.
-  top,
-
-  /// Slides up from below.
-  bottom,
-
-  /// Slides in from the left.
-  left,
-
-  /// Slides in from the right.
-  right,
-}
 
 /// Displays animated toast messages.
 abstract class AnimatedToast {
@@ -63,7 +53,11 @@ abstract class AnimatedToast {
     bool expandAnimation = true,
   }) {
     final overlay = Overlay.of(context);
-    final textStyle = resolveToastTextStyle(context, overlay);
+    final appTextStyle = ToastTextStyle.ofApp(context, overlay);
+    final textStyle =
+        ToastDecoration.usesDefaultBackground(style?.boxDecoration)
+            ? ToastTextStyle.readableOnWhite(appTextStyle)
+            : appTextStyle;
 
     late final ToastEntry entry;
     entry = ToastEntry(
@@ -76,7 +70,7 @@ abstract class AnimatedToast {
             textStyle: textStyle,
             position: position,
             size: size,
-            animationAlignment:
+            startOf:
                 animationAlignment ??
                 (position.top
                     ? AnimatedToastStartOf.top

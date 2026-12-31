@@ -9,10 +9,6 @@ class AnimatedToastDuration {
   /// How long the entry animation takes. The exit animation takes the same.
   final Duration begin;
 
-  /// Represents the duration of the toast animation.
-  ///
-  /// This class defines the duration for which the toast animation will be displayed.
-  /// - [begin]: The duration for which the toast animation will start.
-  /// - [displayDuration]: The duration for which the toast animation will be displayed.
+  /// Creates the timing of a toast.
   const AnimatedToastDuration({required this.begin, this.displayDuration});
 }

@@ -34,13 +34,13 @@ class ToastExampleScreen extends StatelessWidget {
             child: Text('Show auto close Toast'),
           ),
           ElevatedButton(
-            onPressed: () => showToastWithTwoCollors(context),
+            onPressed: () => showToastWithTwoColors(context),
             child: Text('Show with two colors'),
           ),
 
           ElevatedButton(
-            onPressed: () => showLeftToast(context),
-            child: Text('Show from left'),
+            onPressed: () => showRightToast(context),
+            child: Text('Show from right'),
           ),
 
           ElevatedButton(
@@ -103,10 +103,10 @@ void showAutocloseToast(BuildContext context) {
   );
 }
 
-void showToastWithTwoCollors(BuildContext context) {
+void showToastWithTwoColors(BuildContext context) {
   AnimatedToast.show(
     context: context,
-    messageData: MessageData(title: 'Sucess', subtitle: 'With two colors'),
+    messageData: MessageData(title: 'Success', subtitle: 'With two colors'),
     style: AnimatedToastStyle(
       boxDecoration: AnimatedToastBoxDecoration(
         initialBackgroundColor: Colors.blue,
@@ -118,13 +118,10 @@ void showToastWithTwoCollors(BuildContext context) {
   );
 }
 
-void showLeftToast(BuildContext context) {
+void showRightToast(BuildContext context) {
   AnimatedToast.show(
     context: context,
-    messageData: MessageData(
-      title: 'Info',
-      subtitle: 'This is an info subtitle.',
-    ),
+    messageData: MessageData(title: 'Info', subtitle: 'This is an info toast.'),
     position: AnimatedToastPosition(top: true),
     duration: AnimatedToastDuration(begin: Duration(milliseconds: 100)),
     animationAlignment: AnimatedToastStartOf.right,

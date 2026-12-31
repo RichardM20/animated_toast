@@ -1,7 +1,7 @@
 ## 1.1.0
 
 Existing code keeps working. See the
-[migration guide](https://github.com/RichardM20/animated_toast#-migrating-from-10x-to-11)
+[migration guide](https://github.com/RichardM20/animated_toast#migrating-from-10x-to-11)
 for the one deprecated method.
 
 ### Added
@@ -11,6 +11,7 @@ for the one deprecated method.
 - `AnimatedToast.show` accepts `expandAnimation`. Set it to `false` for a toast
   that enters already expanded.
 - Screen readers announce toasts.
+- `MessageData` has a `const` constructor.
 
 ### Deprecated
 
@@ -28,6 +29,7 @@ for the one deprecated method.
   `Material(type: MaterialType.transparency)`.
 - Without `animationAlignment`, a toast enters from the side where it rests.
   Before, toasts at the bottom crossed the screen from the top.
+- The documentation covers the whole public API.
 
 ### Fixed
 

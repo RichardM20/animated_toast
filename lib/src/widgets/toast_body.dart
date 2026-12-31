@@ -16,6 +16,7 @@ class ToastBody extends StatelessWidget {
     required this.style,
     required this.isExpanded,
     required this.margin,
+    required this.available,
     required this.onDismiss,
     this.size,
   });
@@ -30,6 +31,10 @@ class ToastBody extends StatelessWidget {
 
   final bool isExpanded;
   final double margin;
+
+  /// The space that the screen has for the toast.
+  final Size available;
+
   final VoidCallback onDismiss;
   final AnimatedToastSize? size;
 
@@ -40,6 +45,7 @@ class ToastBody extends StatelessWidget {
       content: content,
       style: style,
       isExpanded: isExpanded,
+      available: available,
       size: size,
     );
     final duration = style.expansionDuration ?? _expansionDuration;
@@ -62,14 +68,17 @@ class ToastBody extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           AnimatedAlign(
-            alignment: isExpanded ? Alignment.centerLeft : Alignment.center,
+            alignment:
+                isExpanded
+                    ? AlignmentDirectional.centerStart
+                    : Alignment.center,
             duration: _leadingDuration,
             curve: Curves.easeInOut,
             child: ToastLeading(data: style.leadingData, type: content.type),
           ),
-          Positioned(
-            left: layout.textStart,
-            right: layout.textEnd,
+          PositionedDirectional(
+            start: layout.textStart,
+            end: layout.textEnd,
             top: 0,
             bottom: 0,
             child: _Revealed(
@@ -81,16 +90,21 @@ class ToastBody extends StatelessWidget {
                   minHeight: 0,
                   maxHeight: double.infinity,
                   alignment: AlignmentDirectional.centerStart,
-                  child: ToastMessage(content: content, style: style),
+                  child: ToastMessage(
+                    content: content,
+                    style: style,
+                    layout: layout,
+                  ),
                 ),
               ),
             ),
           ),
           if (action != null)
-            Positioned(
-              right: 0,
+            PositionedDirectional(
+              end: 0,
               top: 0,
               bottom: 0,
+              width: layout.textEnd,
               child: _Revealed(
                 isVisible: isExpanded,
                 duration: duration,

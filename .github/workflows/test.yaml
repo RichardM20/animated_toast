@@ -1,0 +1,58 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Flutter ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest version that pubspec.yaml allows.
+          - name: minimum
+            version: 3.29.0
+          - name: stable
+            version: ""
+    steps:
+      - uses: actions/checkout@v4
+      # Downloads Flutter from its official archive, to depend on no action from a
+      # third party.
+      - name: Install Flutter
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          archives=https://storage.googleapis.com/flutter_infra_release/releases
+          curl -sSf "$archives/releases_linux.json" -o "$RUNNER_TEMP/releases.json"
+          archive=$(jq -r --arg version "$VERSION" '
+            .current_release.stable as $stable
+            | first(.releases[]
+                | select(.channel == "stable")
+                | select(if $version == "" then .hash == $stable
+                         else .version == $version end))
+            | .archive' "$RUNNER_TEMP/releases.json")
+          curl -sSf "$archives/$archive" | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --version
+      - run: flutter pub get
+      - run: flutter analyze
+        # The rules of the stable version are the ones that pub.dev applies.
+        if: matrix.name == 'stable'
+      - run: dart format --output=none --set-exit-if-changed .
+        if: matrix.name == 'stable'
+      - run: flutter test
+      - run: flutter test
+        working-directory: example

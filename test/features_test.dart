@@ -571,7 +571,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       expect(
         tester.getSize(find.byType(AnimatedContainer)).width,
-        inExclusiveRange(44, 640),
+        inExclusiveRange(44, 560),
       );
       await settle(tester);
       expect(find.text('3 files'), findsOneWidget);

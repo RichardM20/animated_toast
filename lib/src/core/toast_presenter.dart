@@ -38,7 +38,7 @@ class ToastPresenter {
       startOf: startOf,
       entryDuration: entryDuration,
       startsExpanded: startsExpanded,
-      builder: (context, appTextStyle) {
+      builder: (context, appTextStyle, available) {
         final content = entry.content;
         final style = theme.resolve(type: content.type, style: content.style);
         return DefaultTextStyle(
@@ -51,6 +51,7 @@ class ToastPresenter {
             style: style,
             isExpanded: entry.hasExpanded,
             margin: position.spacing,
+            available: available,
             onDismiss: entry.dismiss,
             size: size,
           ),
@@ -84,7 +85,7 @@ class ToastPresenter {
       entryDuration: entryDuration,
       startsExpanded: startsExpanded,
       builder:
-          (context, appTextStyle) => DefaultTextStyle(
+          (context, appTextStyle, _) => DefaultTextStyle(
             style: appTextStyle,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: position.spacing),
@@ -114,7 +115,11 @@ class ToastPresenter {
     required AnimatedToastStartOf? startOf,
     required Duration entryDuration,
     required bool startsExpanded,
-    required Widget Function(BuildContext context, TextStyle appTextStyle)
+    required Widget Function(
+      BuildContext context,
+      TextStyle appTextStyle,
+      Size available,
+    )
     builder,
   }) {
     final overlay = _findOverlay(context);
@@ -143,7 +148,9 @@ class ToastPresenter {
                     ? AnimatedToastStartOf.top
                     : AnimatedToastStartOf.bottom),
             stack: stack,
-            builder: (context) => builder(context, appTextStyle),
+            builder:
+                (context, available) =>
+                    builder(context, appTextStyle, available),
           ),
     );
 
@@ -154,6 +161,7 @@ class ToastPresenter {
       entry,
       maxVisible: maxVisible!,
       gap: config.gap,
+      margin: position.spacing,
       present: present,
     );
   }

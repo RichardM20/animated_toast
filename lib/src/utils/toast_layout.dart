@@ -13,89 +13,113 @@ class ToastLayout {
     required this.padding,
     required this.textStart,
     required this.textEnd,
+    required this.titleMaxLines,
+    required this.subtitleMaxLines,
   });
 
   /// Combines the choices of the caller with the defaults for the screen.
   ///
-  /// The [context] must have the text style of the toast.
+  /// The [context] must have the text style of the toast. The toast never gets
+  /// larger than the [available] space.
   factory ToastLayout.resolve({
     required BuildContext context,
     required ToastContent content,
     required AnimatedToastStyle style,
     required bool isExpanded,
+    required Size available,
     AnimatedToastSize? size,
   }) {
     final message = content.message;
     final padding = style.padding ?? const EdgeInsets.all(8);
+    final insets = padding.add(style.boxDecoration?.padding ?? EdgeInsets.zero);
+    final width = _expandedWidth(context, available, size, style);
+    final innerWidth = math.max(0.0, width - insets.horizontal);
+
     final hasLeading = !(style.leadingData?.withoutIcon ?? false);
     final textStart = style.leftSpacing ?? (hasLeading ? _leadingExtent : 0);
     final label = content.action?.label;
     final textEnd =
         label == null
             ? _textMargin
-            : _measure(context, label, actionStyle(style), maxLines: 1).width +
-                2 * actionPadding;
+            : math.min(
+              _measure(context, label, actionStyle(style), maxLines: 1).width +
+                  2 * actionPadding,
+              innerWidth * _maxActionShare,
+            );
 
-    // Grows with the text size chosen in the system settings.
-    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    // The toast and its line limits grow with the text size chosen in the system
+    // settings, so that large text shows as much of the message.
+    final textScale = math.max(
+      1.0,
+      MediaQuery.textScalerOf(context).scale(14) / 14,
+    );
     final collapsedSize =
         (message.subtitle != null ? _sizeWithSubtitle : _sizeWithoutSubtitle) *
-        math.max(1, textScale);
+        textScale;
 
-    if (!isExpanded) {
-      return ToastLayout._(
-        width: size?.minWidth ?? collapsedSize,
-        height: size?.height ?? collapsedSize,
-        padding: padding,
-        textStart: textStart,
-        textEnd: textEnd,
-      );
+    var titleMaxLines = style.titleMaxLines ?? textScale.round();
+    var subtitleMaxLines = style.subtitleMaxLines ?? (2 * textScale).round();
+    double measureHeight() {
+      final textWidth = math.max(0.0, innerWidth - textStart - textEnd);
+      final subtitle = message.subtitle;
+      return insets.vertical +
+          textSpacing +
+          _measure(
+            context,
+            message.title,
+            titleStyle(content, style),
+            maxLines: titleMaxLines,
+            maxWidth: textWidth,
+          ).height +
+          (subtitle == null
+              ? 0
+              : _measure(
+                context,
+                subtitle,
+                subtitleStyle(content, style),
+                maxLines: subtitleMaxLines,
+                maxWidth: textWidth,
+              ).height);
     }
 
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final width = math.min(
-      size?.maxWidth ?? screenWidth * _expandedWidthFactor,
-      style.maxWidth ?? double.infinity,
+    // Gives up lines, so that the text ends with an ellipsis instead of being
+    // cut by the toast or by the screen.
+    final maxHeight = math.min(
+      size?.height ?? double.infinity,
+      available.height,
     );
-    final insets = padding.add(style.boxDecoration?.padding ?? EdgeInsets.zero);
-    final textWidth = math.max(
-      0.0,
-      width - insets.horizontal - textStart - textEnd,
-    );
-    final title = _measure(
-      context,
-      message.title,
-      titleStyle(content, style),
-      maxLines: titleMaxLines(style),
-      maxWidth: textWidth,
-    );
-    final subtitle =
-        message.subtitle == null
-            ? Size.zero
-            : _measure(
-              context,
-              message.subtitle!,
-              subtitleStyle(content, style),
-              maxLines: subtitleMaxLines(style),
-              maxWidth: textWidth,
-            );
-    final textHeight =
-        title.height + textSpacing + subtitle.height + insets.vertical;
+    var textHeight = measureHeight();
+    while (textHeight > maxHeight &&
+        (titleMaxLines > 1 || subtitleMaxLines > 1)) {
+      subtitleMaxLines > 1 ? subtitleMaxLines-- : titleMaxLines--;
+      textHeight = measureHeight();
+    }
 
     return ToastLayout._(
-      width: width,
-      height: size?.height ?? math.max(collapsedSize, textHeight),
+      width: isExpanded ? width : size?.minWidth ?? collapsedSize,
+      height:
+          size?.height ??
+          math.min(
+            isExpanded ? math.max(collapsedSize, textHeight) : collapsedSize,
+            available.height,
+          ),
       padding: padding,
       textStart: textStart,
       textEnd: textEnd,
+      titleMaxLines: titleMaxLines,
+      subtitleMaxLines: subtitleMaxLines,
     );
   }
 
   static const double _sizeWithSubtitle = 84;
   static const double _sizeWithoutSubtitle = 44;
   static const double _expandedWidthFactor = 0.8;
+  static const double _defaultMaxWidth = 560;
   static const double _leadingExtent = 34;
   static const double _textMargin = 8;
+
+  /// The most of the toast that the action takes, so that the text has room.
+  static const double _maxActionShare = 0.4;
 
   /// The space between the title and the subtitle.
   static const double textSpacing = 2;
@@ -107,11 +131,17 @@ class ToastLayout {
   final double height;
   final EdgeInsets padding;
 
-  /// The space on the left of the text, which leaves room for the leading.
+  /// The space before the text, which leaves room for the leading.
   final double textStart;
 
-  /// The space on the right of the text, which leaves room for the action.
+  /// The space after the text, which leaves room for the action.
   final double textEnd;
+
+  /// The most lines that the title takes.
+  final int titleMaxLines;
+
+  /// The most lines that the subtitle takes.
+  final int subtitleMaxLines;
 
   /// The style of the title, which goes over the text style of the toast.
   static TextStyle? titleStyle(
@@ -133,13 +163,22 @@ class ToastLayout {
   static TextStyle actionStyle(AnimatedToastStyle style) =>
       const TextStyle(fontWeight: FontWeight.w700).merge(style.actionStyle);
 
-  /// The most lines that the title takes.
-  static int titleMaxLines(AnimatedToastStyle style) =>
-      style.titleMaxLines ?? 1;
-
-  /// The most lines that the subtitle takes.
-  static int subtitleMaxLines(AnimatedToastStyle style) =>
-      style.subtitleMaxLines ?? 2;
+  static double _expandedWidth(
+    BuildContext context,
+    Size available,
+    AnimatedToastSize? size,
+    AnimatedToastStyle style,
+  ) {
+    final screen = MediaQuery.sizeOf(context).width;
+    final wanted =
+        size == null
+            ? math.min(
+              screen * _expandedWidthFactor,
+              style.maxWidth ?? _defaultMaxWidth,
+            )
+            : math.min(size.maxWidth, style.maxWidth ?? double.infinity);
+    return math.min(wanted, available.width);
+  }
 
   /// Returns the size of [text] as a [Text] in this [context] would show it.
   static Size _measure(

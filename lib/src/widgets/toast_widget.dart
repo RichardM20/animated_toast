@@ -7,6 +7,7 @@ import 'package:animated_toast/src/models/toast_sizes.dart';
 import 'package:animated_toast/src/models/toast_start_of.dart';
 import 'package:animated_toast/src/models/toast_text_data.dart';
 import 'package:animated_toast/src/toast_entry.dart';
+import 'package:animated_toast/src/utils/toast_layout.dart';
 import 'package:animated_toast/src/widgets/toast_body.dart';
 import 'package:flutter/widgets.dart';
 
@@ -55,7 +56,6 @@ class _ToastWidgetState extends State<ToastWidget>
     _animationController = ToastAnimationController(
       vsync: this,
       duration: widget.duration.begin,
-      startOf: widget.startOf,
     );
     widget.entry.animateOut = _close;
     _animationController.enter(
@@ -90,12 +90,28 @@ class _ToastWidgetState extends State<ToastWidget>
 
   @override
   Widget build(BuildContext context) {
+    final isAtTop = widget.position.top;
+    final layout = ToastLayout.resolve(
+      context: context,
+      hasSubtitle: widget.messageData.subtitle != null,
+      isExpanded: _isExpanded,
+      size: widget.size,
+      style: widget.style,
+    );
+
     return SafeArea(
+      // Keeps a toast at the bottom above the keyboard.
+      minimum: EdgeInsets.only(
+        bottom: isAtTop ? 0 : MediaQuery.viewInsetsOf(context).bottom,
+      ),
       child: Align(
-        alignment:
-            widget.position.top ? Alignment.topCenter : Alignment.bottomCenter,
+        alignment: isAtTop ? Alignment.topCenter : Alignment.bottomCenter,
         child: SlideTransition(
-          position: _animationController.position,
+          position: _animationController.slide(
+            startOf: widget.startOf,
+            width: layout.width,
+            screenWidth: MediaQuery.sizeOf(context).width,
+          ),
           child: Semantics(
             container: true,
             liveRegion: true,
@@ -107,7 +123,7 @@ class _ToastWidgetState extends State<ToastWidget>
                   margin: widget.position.spacing,
                   messageData: widget.messageData,
                   isExpanded: _isExpanded,
-                  size: widget.size,
+                  layout: layout,
                   style: widget.style,
                 ),
               ),

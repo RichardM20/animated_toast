@@ -35,6 +35,10 @@ for the one deprecated method.
 
 - Text no longer overflows at large system text sizes, unless you set `size`.
 - Text is readable on the default white background in dark themes.
+- A toast at the bottom stays above the keyboard.
+- On wide screens, a toast that enters from the left or right starts out of the
+  screen instead of appearing in the middle of it.
+- `AnimatedToastBoxDecoration` compares its two background colors in `==`.
 - No timers stay pending when the app or a widget test ends before the toast.
 
 ## 1.0.3

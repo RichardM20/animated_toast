@@ -1,5 +1,4 @@
 import 'package:animated_toast/src/models/toast_decoration_styles.dart';
-import 'package:animated_toast/src/models/toast_sizes.dart';
 import 'package:animated_toast/src/models/toast_text_data.dart';
 import 'package:animated_toast/src/utils/toast_decoration.dart';
 import 'package:animated_toast/src/utils/toast_layout.dart';
@@ -14,7 +13,7 @@ class ToastBody extends StatelessWidget {
     required this.messageData,
     required this.isExpanded,
     required this.margin,
-    this.size,
+    required this.layout,
     this.style,
   });
 
@@ -24,19 +23,11 @@ class ToastBody extends StatelessWidget {
   final MessageData messageData;
   final bool isExpanded;
   final double margin;
-  final AnimatedToastSize? size;
+  final ToastLayout layout;
   final AnimatedToastStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final layout = ToastLayout.resolve(
-      context: context,
-      hasSubtitle: messageData.subtitle != null,
-      isExpanded: isExpanded,
-      size: size,
-      style: style,
-    );
-
     return AnimatedContainer(
       duration: _expansionDuration,
       height: layout.height,

@@ -199,4 +199,50 @@ void main() {
     );
     semantics.dispose();
   });
+
+  for (final side in [AnimatedToastStartOf.left, AnimatedToastStartOf.right]) {
+    testWidgets('starts off screen on wide screens, from the ${side.name}', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(1920, 1080);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final context = await pumpApp(tester);
+      AnimatedToast.show(
+        context: context,
+        messageData: message,
+        animationAlignment: side,
+      );
+      await tester.pump();
+      final rect = tester.getRect(find.byType(AnimatedContainer));
+      expect(rect.overlaps(const Rect.fromLTWH(0, 0, 1920, 1080)), isFalse);
+      await settle(tester);
+    });
+  }
+
+  testWidgets('a toast at the bottom stays above the keyboard', (tester) async {
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(800, 600);
+    addTearDown(tester.view.reset);
+    final context = await pumpApp(tester);
+    AnimatedToast.show(
+      context: context,
+      messageData: message,
+      position: const AnimatedToastPosition(top: false),
+    );
+    await settle(tester);
+    expect(tester.getRect(find.byType(AnimatedContainer)).bottom, 300);
+  });
+
+  test('decorations with different state colors are not equal', () {
+    const red = Color(0xFFFF0000);
+    const a = AnimatedToastBoxDecoration(initialBackgroundColor: red);
+    const b = AnimatedToastBoxDecoration(finalBackgroundColor: red);
+    expect(a, isNot(b));
+    expect(
+      a,
+      const AnimatedToastBoxDecoration().copyWith(initialBackgroundColor: red),
+    );
+  });
 }

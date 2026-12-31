@@ -54,6 +54,17 @@ class AnimatedToastBoxDecoration extends BoxDecoration {
       finalBackgroundColor: finalBackgroundColor ?? this.finalBackgroundColor,
     );
   }
+
+  @override
+  bool operator ==(Object other) =>
+      super == other &&
+      other is AnimatedToastBoxDecoration &&
+      other.initialBackgroundColor == initialBackgroundColor &&
+      other.finalBackgroundColor == finalBackgroundColor;
+
+  @override
+  int get hashCode =>
+      Object.hash(super.hashCode, initialBackgroundColor, finalBackgroundColor);
 }
 
 /// The appearance and layout of a toast.

@@ -1,122 +1,129 @@
+import 'package:animated_toast/src/toast_entry.dart';
+import 'package:animated_toast/src/utils/toast_text_style.dart';
 import 'package:animated_toast/src/widgets/animated_toast_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 import './exports.dart';
 
-/// A class that provides methods to display animated toast messages.
-enum AnimatedToastStartOf { top, bottom, left, right }
+/// The side of the screen from which a toast enters.
+enum AnimatedToastStartOf {
+  /// Slides down from above.
+  top,
 
+  /// Slides up from below.
+  bottom,
+
+  /// Slides in from the left.
+  left,
+
+  /// Slides in from the right.
+  right,
+}
+
+/// Displays animated toast messages.
 abstract class AnimatedToast {
-  /// Displays an animated toast message.
+  /// Displays an animated toast message above the current screen.
   ///
-  /// This method inserts an overlay entry into the given [context] to show
-  /// a toast message with various customizable options.
+  /// The toast closes when the user taps it, when the `displayDuration` of
+  /// [duration] has passed, or when [AnimatedToastHandle.dismiss] is called on
+  /// the returned handle.
   ///
-  /// **Methods:**
+  /// - [context]: A context below the overlay in which to display the toast.
+  /// - [messageData]: The text to display.
+  /// - [key]: A key for the toast widget.
+  /// - [position]: Where the toast rests. Defaults to the top of the screen.
+  /// - [size]: The dimensions of the toast.
+  /// - [animationAlignment]: The side from which the toast enters. Defaults to
+  ///   the side where it rests, according to [position].
+  /// - [style]: The appearance of the toast.
+  /// - [duration]: How long the toast takes to enter, 300 milliseconds by
+  ///   default, and how long it stays. By default it stays until it is tapped.
+  /// - [onDismiss]: Called once the toast has closed.
+  /// - [expandAnimation]: Whether the toast enters as a small shape that then
+  ///   expands. If false, it enters already expanded.
   ///
-  /// - [show]: Displays a toast message with the specified parameters.
-  /// - [simpleAnimation]: Remove the first animation to display a simple toast message.
-  ///
-  ///
-  /// **Parameters:**
-  /// - [key]: An optional key for the toast widget.
-  /// - [context]: The build context in which to display the toast.
-  /// - [messageData]: The data for the message to be displayed.
-  /// - [position]: The position on the screen where the toast should appear.
-  /// - [size]: An optional size for the toast.
-  /// - [animationAlignment]: The alignment for the start of the animation. Defaults to [AnimatedToastStartOf.top].
-  /// - [style]: An optional style for the toast.
-  /// - [duration]: The duration for which the toast should be displayed. Defaults to 300 milliseconds.
-  /// - [onDimiss]: An optional callback that is called when the toast is dismissed.
-  ///
-  /// **Important:**
-  /// When you provide an `Animated Toast StartOf` value
-  /// this value must be the same as the value of the `position` parameter.
-  ///
-  /// Example usage:
   /// ```dart
   /// AnimatedToast.show(
   ///   context: context,
   ///   messageData: MessageData(title: 'Hello, World!'),
   /// );
   /// ```
-  ///
-  /// ```
-  /// AnimatedToast.simpleAnimation(
-  ///   context: context,
-  ///   messageData: MessageData(title: 'Hello, World!'),
-  /// );
-  /// ```
-  static void show({
+  static AnimatedToastHandle show({
     Key? key,
     required BuildContext context,
     required MessageData messageData,
     AnimatedToastPosition position = const AnimatedToastPosition(top: true),
     AnimatedToastSize? size,
-    AnimatedToastStartOf animationAlignment = AnimatedToastStartOf.top,
+    AnimatedToastStartOf? animationAlignment,
     AnimatedToastStyle? style,
     AnimatedToastDuration duration = const AnimatedToastDuration(
       begin: Duration(milliseconds: 300),
     ),
     void Function()? onDismiss,
+    bool expandAnimation = true,
   }) {
-    final OverlayState overlay = Overlay.of(context);
-    late OverlayEntry overlayEntry;
+    final overlay = Overlay.of(context);
+    final textStyle = resolveToastTextStyle(context, overlay);
 
-    overlayEntry = OverlayEntry(
-      builder: (context) {
-        return ToastWidget(
-          simpleAnimation: false,
-          key: key,
-          position: position,
-          overlayEntry: overlayEntry,
-          duration: duration,
-          messageData: messageData,
-          size: size,
-          animationAlignment: animationAlignment,
-          style: style,
-          onDismiss: onDismiss,
-        );
-      },
+    late final ToastEntry entry;
+    entry = ToastEntry(
+      onDismiss: onDismiss,
+      builder:
+          (context) => ToastWidget(
+            key: key,
+            entry: entry,
+            messageData: messageData,
+            textStyle: textStyle,
+            position: position,
+            size: size,
+            animationAlignment:
+                animationAlignment ??
+                (position.top
+                    ? AnimatedToastStartOf.top
+                    : AnimatedToastStartOf.bottom),
+            style: style,
+            duration: duration,
+            expandAnimation: expandAnimation,
+          ),
     );
 
-    overlay.insert(overlayEntry);
+    overlay.insert(entry.overlayEntry);
+    return entry;
   }
 
-  /// Displays a simple animated toast message without the first animation.
-  static void simpleAnimation({
+  /// Displays a toast that enters already expanded.
+  ///
+  /// Use [show] with `expandAnimation: false` instead. Running
+  /// `dart fix --apply` makes the change.
+  @Deprecated(
+    'Use AnimatedToast.show with expandAnimation: false instead. '
+    'Run "dart fix --apply" to migrate. '
+    'This method will be removed in 2.0.0.',
+  )
+  static AnimatedToastHandle simpleAnimation({
     Key? key,
     required BuildContext context,
     required MessageData messageData,
     AnimatedToastPosition position = const AnimatedToastPosition(top: true),
     AnimatedToastSize? size,
-    AnimatedToastStartOf animationAlignment = AnimatedToastStartOf.top,
+    AnimatedToastStartOf? animationAlignment,
     AnimatedToastStyle? style,
     AnimatedToastDuration duration = const AnimatedToastDuration(
       begin: Duration(milliseconds: 300),
     ),
     void Function()? onDismiss,
   }) {
-    final OverlayState overlay = Overlay.of(context);
-    late OverlayEntry overlayEntry;
-
-    overlayEntry = OverlayEntry(
-      builder: (context) {
-        return ToastWidget(
-          simpleAnimation: true,
-          key: key,
-          position: position,
-          overlayEntry: overlayEntry,
-          duration: duration,
-          messageData: messageData,
-          size: size,
-          animationAlignment: animationAlignment,
-          style: style,
-          onDismiss: onDismiss,
-        );
-      },
+    return show(
+      key: key,
+      context: context,
+      messageData: messageData,
+      position: position,
+      size: size,
+      animationAlignment: animationAlignment,
+      style: style,
+      duration: duration,
+      onDismiss: onDismiss,
+      expandAnimation: false,
     );
-
-    overlay.insert(overlayEntry);
   }
 }

@@ -1,5 +1,5 @@
 import 'package:animated_toast/src/models/toast_decoration_styles.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// A utility class that builds [BoxDecoration] for toast widgets.
 ///
@@ -10,13 +10,13 @@ class ToastBoxDecorationBuilder {
 
   static const double _defaultCollapsedBorderRadius = 100.0;
 
-  static const Color _defaultShadowColor = Colors.black26;
+  static const Color _defaultShadowColor = Color(0x42000000);
 
   /// Default background color for the toast when not expanded
-  static const Color _defaultInitialColor = Colors.blueAccent;
+  static const Color _defaultInitialColor = Color(0xFF448AFF);
 
   /// Default background color for the toast when expanded
-  static const Color _defaultFinalColor = Colors.white;
+  static const Color _defaultFinalColor = Color(0xFFFFFFFF);
 
   /// Default shadow configuration for the toast
   static final List<BoxShadow> _defaultBoxShadow = [
@@ -27,6 +27,15 @@ class ToastBoxDecorationBuilder {
       offset: Offset(0, 8),
     ),
   ];
+
+  /// Whether an expanded toast with this [style] shows the default white
+  /// background.
+  static bool usesDefaultBackground(AnimatedToastBoxDecoration? style) {
+    return style?.color == null &&
+        style?.finalBackgroundColor == null &&
+        style?.gradient == null &&
+        style?.image == null;
+  }
 
   /// Builds a [BoxDecoration] based on the toast's state and style.
   ///

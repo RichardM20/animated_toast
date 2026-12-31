@@ -1,5 +1,5 @@
 import 'package:animated_toast/animated_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(MyApp());
@@ -45,7 +45,12 @@ class ToastExampleScreen extends StatelessWidget {
 
           ElevatedButton(
             onPressed: () => showToastWithSimpleAnimation(context),
-            child: Text('showToastWithSimpleAnimation'),
+            child: Text('Show without expanding'),
+          ),
+
+          ElevatedButton(
+            onPressed: () => showToastUntilDone(context),
+            child: Text('Show until a task is done'),
           ),
         ],
       ),
@@ -54,8 +59,9 @@ class ToastExampleScreen extends StatelessWidget {
 }
 
 void showToastWithSimpleAnimation(BuildContext context) {
-  AnimatedToast.simpleAnimation(
+  AnimatedToast.show(
     context: context,
+    expandAnimation: false,
     messageData: MessageData(
       title: 'Success!',
       subtitle: 'This is an auto close toast.',
@@ -69,6 +75,15 @@ void showToastWithSimpleAnimation(BuildContext context) {
       displayDuration: Duration(seconds: 1),
     ),
   );
+}
+
+Future<void> showToastUntilDone(BuildContext context) async {
+  final toast = AnimatedToast.show(
+    context: context,
+    messageData: MessageData(title: 'Uploading...'),
+  );
+  await Future<void>.delayed(const Duration(seconds: 3));
+  toast.dismiss();
 }
 
 void showAutocloseToast(BuildContext context) {

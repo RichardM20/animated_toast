@@ -1,5 +1,9 @@
+/// Where a toast rests on the screen.
 class AnimatedToastPosition {
+  /// Whether the toast rests at the top of the screen instead of the bottom.
   final bool top;
+
+  /// The distance from the edge of the safe area.
   final double spacing;
 
   /// Creates an `AnimatedToastPosition` with the given [top] and [spacing].
@@ -9,10 +13,15 @@ class AnimatedToastPosition {
   const AnimatedToastPosition({required this.top, this.spacing = 30});
 }
 
+/// The dimensions of a toast.
 class AnimatedToastSize {
+  /// The height of the toast.
   final double height;
 
+  /// The width of the toast before it expands.
   final double minWidth;
+
+  /// The width of the toast once expanded.
   final double maxWidth;
 
   /// Creates an `AnimatedToastSize` with the given [height], [minWidth], and [maxWidth].

@@ -1,6 +1,6 @@
 name: animated_toast
 description: "A Flutter package for displaying animated toast messages."
-version: 1.0.3
+version: 1.1.0
 repository: https://github.com/RichardM20/animated_toast
 homepage: https://github.com/RichardM20/animated_toast
 
@@ -14,7 +14,7 @@ platforms:
 
 environment:
   sdk: ^3.7.0
-  flutter: ">=1.17.0"
+  flutter: ">=3.29.0"
 
 dependencies:
   flutter:

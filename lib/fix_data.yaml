@@ -1,0 +1,18 @@
+# Data for `dart fix`, which migrates code that uses deprecated APIs.
+version: 1
+transforms:
+  - title: "Migrate to 'AnimatedToast.show'"
+    date: 2026-12-31
+    element:
+      uris: ['package:animated_toast/animated_toast.dart']
+      method: 'simpleAnimation'
+      inClass: 'AnimatedToast'
+    changes:
+      - kind: 'rename'
+        newName: 'show'
+      - kind: 'addParameter'
+        index: 9
+        name: 'expandAnimation'
+        style: required_named
+        argumentValue:
+          expression: 'false'

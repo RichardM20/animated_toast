@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:animated_toast/src/animated_toast_service.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 class ToastAnimationController {
   final TickerProvider vsync;
   final VoidCallback onEntryComplete;
+
+  Timer? _entryTimer;
 
   late final AnimationController _toastAnimationController;
   late final Animation<Offset> toastAnimation;
@@ -53,9 +57,7 @@ class ToastAnimationController {
   void _setupListeners() {
     _toastAnimationController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
-        Future.delayed(const Duration(milliseconds: 100), () {
-          onEntryComplete();
-        });
+        _entryTimer = Timer(const Duration(milliseconds: 100), onEntryComplete);
       }
     });
   }
@@ -65,10 +67,12 @@ class ToastAnimationController {
   }
 
   void startExitAnimation(VoidCallback onExitComplete) {
+    _entryTimer?.cancel();
     _toastAnimationController.reverse().whenComplete(onExitComplete);
   }
 
   void dispose() {
+    _entryTimer?.cancel();
     _toastAnimationController.dispose();
   }
 }

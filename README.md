@@ -25,7 +25,7 @@ Add the following dependency to your `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  animated_toast: <version>
+  animated_toast: ^1.1.0
 ```
 
 Then, run the following command to install the package:
@@ -54,14 +54,32 @@ AnimatedToast.show(
 );
 ```
 
+Set `expandAnimation` to `false` for a toast that enters already expanded:
+
 ```dart
-AnimatedToast.simpleAnimation(
+AnimatedToast.show(
   context: context,
+  expandAnimation: false,
   messageData: MessageData(
     title: 'Success',
     subtitle: 'Operation completed successfully.',
   ),
 );
+```
+
+### Close a toast from code
+
+Without a `displayDuration`, a toast stays until the user taps it. `show` returns
+a handle that closes it from code:
+
+```dart
+final toast = AnimatedToast.show(
+  context: context,
+  messageData: MessageData(title: 'Uploading...'),
+);
+
+await upload();
+toast.dismiss();
 ```
 
 ### Advanced Options
@@ -76,7 +94,7 @@ AnimatedToast.show(
     subtitle: 'Check the details before proceeding.',
   ),
   position: AnimatedToastPosition(top: true),
-  animationAlignment: AnimatedToastStartOf.bottom,
+  animationAlignment: AnimatedToastStartOf.left,
   duration: AnimatedToastDuration(
     begin: Duration(milliseconds: 500),
     displayDuration: Duration(seconds: 1),
@@ -88,8 +106,8 @@ AnimatedToast.show(
 
 ## Methods:
 
-- `AnimatedToast.show`: Displays an animated toast message 
-- `AnimatedToast.simpleAnimation`: Displays a simple animated toast message without the first animation.
+- `AnimatedToast.show`: Displays an animated toast message and returns an `AnimatedToastHandle`.
+- `AnimatedToast.simpleAnimation`: **Deprecated.** Use `AnimatedToast.show` with `expandAnimation: false`.
 
 ### Parameters:
 
@@ -97,10 +115,38 @@ AnimatedToast.show(
 - `messageData` *(required)*: Content of the toast message.
 - `position` *(optional)*: Position on the screen.
 - `size` *(optional)*: Size of the toast.
-- `animationAlignment` *(optional)*: Animation start direction (default: `AnimatedToastStartOf.top`).
+- `animationAlignment` *(optional)*: Animation start direction (default: the side where the toast rests).
 - `style` *(optional)*: Custom style.
 - `duration` *(optional)*: Animation duration (default: `300ms`).
 - `onDismiss` *(optional)*: Callback that is called when the toast is dismissed.
+- `expandAnimation` *(optional)*: Whether the toast enters small and then expands (default: `true`).
+
+## 🔁 Migrating from 1.0.x to 1.1
+
+Your code keeps working after the upgrade. Only `AnimatedToast.simpleAnimation` is deprecated, and it stays available until 2.0.0. To replace it everywhere, run:
+
+```sh
+dart fix --apply
+```
+
+That makes this change:
+
+```dart
+// Before
+AnimatedToast.simpleAnimation(
+  context: context,
+  messageData: MessageData(title: 'Success'),
+);
+
+// After
+AnimatedToast.show(
+  context: context,
+  messageData: MessageData(title: 'Success'),
+  expandAnimation: false,
+);
+```
+
+If you pass a custom leading widget that needs a `Material` ancestor, such as an `InkWell`, wrap it in `Material(type: MaterialType.transparency)`.
 
 ## 🤝 Contributions
 

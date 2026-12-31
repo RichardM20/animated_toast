@@ -1,7 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:animated_toast/src/exports.dart';
 import 'package:animated_toast/src/utils/box_decoration_utill.dart';
 import 'package:animated_toast/src/widgets/default_leading_icon.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 final _lastAnimationDuration = Duration(milliseconds: 300);
 
@@ -11,7 +13,6 @@ class AnimatedToastBodyBuild extends StatelessWidget {
     required this.messageData,
     required this.isExpanded,
     required this.margin,
-    required this.simpleAnimation,
     this.size,
     this.style,
   });
@@ -21,27 +22,31 @@ class AnimatedToastBodyBuild extends StatelessWidget {
   final AnimatedToastSize? size;
   final double margin;
   final AnimatedToastStyle? style;
-  final bool simpleAnimation;
 
   final _defaulLastSize = 44.0;
   final _defaultFirstSize = 84.0;
 
-  double get _height {
-    if (size != null) {
-      return size!.height;
-    }
-
-    return messageData.subtitle != null ? _defaultFirstSize : _defaulLastSize;
+  /// The default size, which grows with the text size chosen in the system
+  /// settings so that the text still fits.
+  double _defaultSize(BuildContext context) {
+    final base =
+        messageData.subtitle != null ? _defaultFirstSize : _defaulLastSize;
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return base * math.max(1, textScale);
   }
 
-  double _width(context) {
+  double _height(BuildContext context) {
+    return size?.height ?? _defaultSize(context);
+  }
+
+  double _width(BuildContext context) {
     if (size != null) {
       return isExpanded ? size!.maxWidth : size!.minWidth;
     }
 
-    final containSubtitle = messageData.subtitle != null;
-    double width = containSubtitle ? _defaultFirstSize : _defaulLastSize;
-    return isExpanded ? MediaQuery.of(context).size.width * 0.8 : width;
+    return isExpanded
+        ? MediaQuery.sizeOf(context).width * 0.8
+        : _defaultSize(context);
   }
 
   BoxDecoration get _boxDecoration => ToastBoxDecorationBuilder.build(
@@ -120,7 +125,7 @@ class AnimatedToastBodyBuild extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: _lastAnimationDuration,
-      height: _height,
+      height: _height(context),
       width: _width(context),
       padding: _padding,
       margin: EdgeInsets.symmetric(vertical: margin),

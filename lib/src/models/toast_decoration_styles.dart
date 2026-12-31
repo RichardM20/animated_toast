@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
+/// The decoration of the toast box, with one background color per state.
 class AnimatedToastBoxDecoration extends BoxDecoration {
   /// The background color when the toast is in its initial state (not expanded)
   final Color? initialBackgroundColor;
@@ -56,10 +57,18 @@ class AnimatedToastBoxDecoration extends BoxDecoration {
   }
 }
 
+/// The appearance and layout of a toast.
 class AnimatedToastStyle {
+  /// The decoration of the toast box.
   final AnimatedToastBoxDecoration? boxDecoration;
+
+  /// The padding inside the toast. Defaults to 8 on every side.
   final EdgeInsets? padding;
+
+  /// The space between the left edge of the toast and its text.
   final double? leftSpacing;
+
+  /// The leading icon or widget of the toast.
   final AnimatedToastLeadingData? leadingData;
 
   /// A class that defines the style for an animated toast.
@@ -85,8 +94,12 @@ class AnimatedToastStyle {
   });
 }
 
+/// The leading part of a toast.
 class AnimatedToastLeadingData {
+  /// The widget to show instead of the default check icon.
   final Widget? widget;
+
+  /// Whether to show no leading widget at all.
   final bool? withoutIcon;
 
   /// A class that holds data for the leading part of an animated toast.

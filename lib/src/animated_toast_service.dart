@@ -248,40 +248,4 @@ abstract class AnimatedToast {
     );
     return entry;
   }
-
-  /// Displays a toast that enters already expanded.
-  ///
-  /// Use [show] with `expandAnimation: false` instead. Running
-  /// `dart fix --apply` makes the change.
-  @Deprecated(
-    'Use AnimatedToast.show with expandAnimation: false instead. '
-    'Run "dart fix --apply" to migrate. '
-    'This method will be removed in 2.0.0.',
-  )
-  static AnimatedToastHandle simpleAnimation({
-    Key? key,
-    required BuildContext context,
-    required MessageData messageData,
-    AnimatedToastPosition position = const AnimatedToastPosition(top: true),
-    AnimatedToastSize? size,
-    AnimatedToastStartOf? animationAlignment,
-    AnimatedToastStyle? style,
-    AnimatedToastDuration duration = const AnimatedToastDuration(
-      begin: Duration(milliseconds: 300),
-    ),
-    void Function()? onDismiss,
-  }) {
-    return show(
-      key: key,
-      context: context,
-      messageData: messageData,
-      position: position,
-      size: size,
-      animationAlignment: animationAlignment,
-      style: style,
-      duration: duration,
-      onDismiss: onDismiss,
-      expandAnimation: false,
-    );
-  }
 }

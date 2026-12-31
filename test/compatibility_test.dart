@@ -1,7 +1,8 @@
-// These tests only use the API of version 1.0.3, and pass on that version too.
-// They guard what existing users see when they upgrade.
+// These tests only use the API that version 2.0.0 shares with version 1.0.3.
+// They guard what users see when they upgrade.
 //
-// ignore_for_file: deprecated_member_use, deprecated_member_use_from_same_package
+// The tests use the Material library of the oldest supported Flutter version.
+// ignore_for_file: deprecated_member_use
 import 'package:animated_toast/animated_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,10 +132,11 @@ void main() {
     expect(dismissed, 1);
   });
 
-  testWidgets('simpleAnimation enters already expanded', (tester) async {
+  testWidgets('expandAnimation: false enters already expanded', (tester) async {
     final context = await pumpApp(tester);
-    AnimatedToast.simpleAnimation(
+    AnimatedToast.show(
       context: context,
+      expandAnimation: false,
       messageData: MessageData(title: 'Title'),
     );
     await tester.pump();

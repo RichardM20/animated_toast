@@ -143,13 +143,19 @@ toast.dismiss();
 
 See the [API reference](https://pub.dev/documentation/animated_toast/latest/) for every option.
 
-## Migrating from 1.0.x
+## Migrating to 2.0.0
 
-Your code keeps working after the upgrade, and the new features are off until you ask for them. The exception is that users can now swipe toasts away; to turn that off, pass `AnimatedToastBehavior(swipeToDismiss: false)` to `configure`.
+Version 2.0.0 removes `AnimatedToast.simpleAnimation`, which was deprecated in 1.1.0. If you do not use it, change the version in your `pubspec.yaml` and you are done:
 
-Only `AnimatedToast.simpleAnimation` is deprecated, and it stays available until 2.0.0. To replace it everywhere, run:
+```yaml
+dependencies:
+  animated_toast: ^2.0.0
+```
+
+If you use it, get the new version and let Dart change your code:
 
 ```sh
+flutter pub get
 dart fix --apply
 ```
 
@@ -170,7 +176,11 @@ AnimatedToast.show(
 );
 ```
 
-If you pass a custom leading widget that needs a `Material` ancestor, such as an `InkWell`, wrap it in `Material(type: MaterialType.transparency)`.
+If you come from 1.0.x, you will also notice this:
+
+- Users can swipe toasts away. To turn that off, pass `AnimatedToastBehavior(swipeToDismiss: false)` to `configure`.
+- A toast at the bottom enters from the bottom unless you set `animationAlignment`.
+- A custom leading widget that needs a `Material` ancestor, such as an `InkWell`, must be wrapped in `Material(type: MaterialType.transparency)`.
 
 ## Contributing
 

@@ -1,3 +1,14 @@
+## 2.0.0
+
+Removes what 1.1.0 deprecated. If your code shows no deprecation warnings with
+version 1.2.0, you do not have to change anything.
+
+### Removed
+
+- **Breaking:** `AnimatedToast.simpleAnimation`. Use `AnimatedToast.show` with
+  `expandAnimation: false`, or run `dart fix --apply`. See the
+  [migration guide](https://github.com/RichardM20/animated_toast#migrating-to-200).
+
 ## 1.2.0
 
 Existing code keeps working. The new features are options. What changes without
@@ -41,7 +52,7 @@ asking for it is under "Changed".
 ## 1.1.0
 
 Existing code keeps working. See the
-[migration guide](https://github.com/RichardM20/animated_toast#migrating-from-10x)
+[migration guide](https://github.com/RichardM20/animated_toast/tree/v1.2.0#migrating-from-10x)
 for the one deprecated method.
 
 ### Added

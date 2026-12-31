@@ -1,6 +1,6 @@
 name: animated_toast
 description: "Animated toast notifications that follow a task and expand with its result. With a queue, actions, types, an app-wide theme and custom designs."
-version: 1.2.0
+version: 2.0.0
 repository: https://github.com/RichardM20/animated_toast
 homepage: https://github.com/RichardM20/animated_toast
 issue_tracker: https://github.com/RichardM20/animated_toast/issues

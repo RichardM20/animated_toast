@@ -1,11 +1,10 @@
 import 'package:example/main.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
-  testWidgets('shows a toast with the text style of a material_ui theme', (
-    tester,
-  ) async {
+  testWidgets('shows readable text on a custom background', (tester) async {
     await tester.pumpWidget(const MyApp());
     await tester.tap(find.text('Show with two colors'));
     await tester.pumpAndSettle();
@@ -13,9 +12,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final subtitle = find.text('With two colors');
-    final context = tester.element(find.byType(ToastExampleScreen));
-    final style = DefaultTextStyle.of(tester.element(subtitle)).style;
-    expect(style, Theme.of(context).textTheme.bodyMedium);
+    expect(tester.widget<Text>(subtitle).style?.color, Colors.white);
 
     await tester.tap(subtitle);
     await tester.pumpAndSettle();

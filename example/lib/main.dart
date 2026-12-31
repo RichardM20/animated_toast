@@ -1,5 +1,9 @@
 import 'package:animated_toast/animated_toast.dart';
-import 'package:material_ui/material_ui.dart';
+// The example keeps this import, which Flutter 3.47 deprecated, so that it runs
+// on every Flutter version that the package supports. In an app that requires
+// Flutter 3.47 or later, use package:material_ui/material_ui.dart instead.
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 
 void main() {
   runApp(MyApp());
@@ -106,7 +110,12 @@ void showAutocloseToast(BuildContext context) {
 void showToastWithTwoColors(BuildContext context) {
   AnimatedToast.show(
     context: context,
-    messageData: MessageData(title: 'Success', subtitle: 'With two colors'),
+    messageData: MessageData(
+      title: 'Success',
+      titleStyle: TextStyle(color: Colors.white),
+      subtitle: 'With two colors',
+      subtitleStyle: TextStyle(color: Colors.white),
+    ),
     style: AnimatedToastStyle(
       boxDecoration: AnimatedToastBoxDecoration(
         initialBackgroundColor: Colors.blue,

@@ -1,4 +1,8 @@
 import 'package:animated_toast/animated_toast.dart';
+// The example keeps this import, which Flutter 3.47 deprecated, so that it runs
+// on every Flutter version that the package supports. In an app that requires
+// Flutter 3.47 or later, use package:material_ui/material_ui.dart instead.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 void main() {
@@ -34,18 +38,23 @@ class ToastExampleScreen extends StatelessWidget {
             child: Text('Show auto close Toast'),
           ),
           ElevatedButton(
-            onPressed: () => showToastWithTwoCollors(context),
+            onPressed: () => showToastWithTwoColors(context),
             child: Text('Show with two colors'),
           ),
 
           ElevatedButton(
-            onPressed: () => showLeftToast(context),
-            child: Text('Show from left'),
+            onPressed: () => showRightToast(context),
+            child: Text('Show from right'),
           ),
 
           ElevatedButton(
             onPressed: () => showToastWithSimpleAnimation(context),
-            child: Text('showToastWithSimpleAnimation'),
+            child: Text('Show without expanding'),
+          ),
+
+          ElevatedButton(
+            onPressed: () => showToastUntilDone(context),
+            child: Text('Show until a task is done'),
           ),
         ],
       ),
@@ -54,8 +63,9 @@ class ToastExampleScreen extends StatelessWidget {
 }
 
 void showToastWithSimpleAnimation(BuildContext context) {
-  AnimatedToast.simpleAnimation(
+  AnimatedToast.show(
     context: context,
+    expandAnimation: false,
     messageData: MessageData(
       title: 'Success!',
       subtitle: 'This is an auto close toast.',
@@ -69,6 +79,15 @@ void showToastWithSimpleAnimation(BuildContext context) {
       displayDuration: Duration(seconds: 1),
     ),
   );
+}
+
+Future<void> showToastUntilDone(BuildContext context) async {
+  final toast = AnimatedToast.show(
+    context: context,
+    messageData: MessageData(title: 'Uploading...'),
+  );
+  await Future<void>.delayed(const Duration(seconds: 3));
+  toast.dismiss();
 }
 
 void showAutocloseToast(BuildContext context) {
@@ -88,10 +107,15 @@ void showAutocloseToast(BuildContext context) {
   );
 }
 
-void showToastWithTwoCollors(BuildContext context) {
+void showToastWithTwoColors(BuildContext context) {
   AnimatedToast.show(
     context: context,
-    messageData: MessageData(title: 'Sucess', subtitle: 'With two colors'),
+    messageData: MessageData(
+      title: 'Success',
+      titleStyle: TextStyle(color: Colors.white),
+      subtitle: 'With two colors',
+      subtitleStyle: TextStyle(color: Colors.white),
+    ),
     style: AnimatedToastStyle(
       boxDecoration: AnimatedToastBoxDecoration(
         initialBackgroundColor: Colors.blue,
@@ -103,13 +127,10 @@ void showToastWithTwoCollors(BuildContext context) {
   );
 }
 
-void showLeftToast(BuildContext context) {
+void showRightToast(BuildContext context) {
   AnimatedToast.show(
     context: context,
-    messageData: MessageData(
-      title: 'Info',
-      subtitle: 'This is an info subtitle.',
-    ),
+    messageData: MessageData(title: 'Info', subtitle: 'This is an info toast.'),
     position: AnimatedToastPosition(top: true),
     duration: AnimatedToastDuration(begin: Duration(milliseconds: 100)),
     animationAlignment: AnimatedToastStartOf.right,
